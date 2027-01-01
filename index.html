@@ -319,9 +319,9 @@
 
         .ws-grid-wrapper {
             width: 100%;
-            max-width: 520px;
+            max-width: 620px;
             background: var(--bg-card);
-            padding: 8px;
+            padding: 6px;
             border-radius: var(--radius);
             box-shadow: var(--shadow);
             border: 1px solid var(--border);
@@ -332,13 +332,13 @@
             display: grid;
             width: 100%;
             aspect-ratio: 1 / 1;
-            gap: 2px;
+            gap: 1.5px;
             touch-action: none;
         }
 
         .ws-cell {
             background: var(--bg-main);
-            border-radius: 6px;
+            border-radius: 4px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -346,14 +346,22 @@
             color: var(--text-main);
             cursor: pointer;
             position: relative;
-            transition: background-color 0.1s, transform 0.1s;
-            font-size: clamp(0.75rem, 3.6vw, 1.35rem);
+            transition: background-color 0.08s, transform 0.08s;
+            font-size: clamp(0.55rem, 2.7vw, 1.15rem);
+            line-height: 1;
+        }
+        .ws-grid.size-18 .ws-cell {
+            font-size: clamp(0.48rem, 2.4vw, 0.95rem);
+            border-radius: 3px;
+        }
+        .ws-grid.size-15 .ws-cell {
+            font-size: clamp(0.58rem, 2.8vw, 1.05rem);
         }
         .ws-cell.selecting {
             background-color: var(--primary) !important;
             color: #fff !important;
             transform: scale(0.95);
-            border-radius: 8px;
+            border-radius: 6px;
             z-index: 2;
         }
         .ws-cell.hint-pulse {
@@ -363,20 +371,20 @@
         }
         @keyframes hintPulse {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.18); }
+            50% { transform: scale(1.22); }
         }
 
         .ws-sidebar {
             width: 100%;
-            max-width: 520px;
+            max-width: 620px;
             background: var(--bg-card);
-            padding: 16px;
+            padding: 14px;
             border-radius: var(--radius);
             border: 1px solid var(--border);
             box-shadow: var(--shadow);
         }
         @media (min-width: 820px) {
-            .ws-sidebar { width: 280px; }
+            .ws-sidebar { width: 310px; max-height: 620px; overflow-y: auto; }
         }
 
         .progress-container {
@@ -385,7 +393,7 @@
             background: var(--bg-subtle);
             border-radius: 99px;
             overflow: hidden;
-            margin: 8px 0 14px;
+            margin: 8px 0 12px;
         }
         .progress-fill {
             height: 100%;
@@ -397,21 +405,21 @@
         .word-list {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 5px;
         }
         .word-chip {
             background: var(--bg-subtle);
             color: var(--text-main);
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 0.86rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.76rem;
             font-weight: 700;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             transition: all 0.2s;
         }
         .word-chip.found {
             text-decoration: line-through;
-            opacity: 0.6;
+            opacity: 0.55;
             color: #fff;
         }
 
@@ -637,23 +645,27 @@
             <div class="game-controls">
                 <div class="select-group">
                     <select id="ws-theme" aria-label="Thème">
-                        <option value="Aleatoire">🎲 Aléatoire</option>
+                        <option value="Aleatoire">🎲 Aléatoire (Tous les thèmes)</option>
                         <option value="Animaux">🐾 Animaux</option>
                         <option value="Cuisine">🍳 Cuisine</option>
-                        <option value="Auto">🚗 Auto & Moto</option>
-                        <option value="Nature">🌿 Nature</option>
+                        <option value="Auto">🚗 Auto & Mécanique</option>
+                        <option value="Nature">🌿 Nature & Géographie</option>
+                        <option value="Espace">🚀 Espace & Sciences</option>
+                        <option value="Histoire">🏛️ Histoire & Culture</option>
                         <option value="Voyages">✈️ Voyages</option>
                         <option value="Maison">🏠 Maison</option>
                         <option value="Sport">⚽ Sport</option>
+                        <option value="Soutenu">🧠 Vocabulaire Soutenu</option>
                     </select>
                     <select id="ws-diff" aria-label="Difficulté">
-                        <option value="easy">Facile (8×8)</option>
-                        <option value="medium" selected>Moyen (12×12)</option>
-                        <option value="hard">Difficile (15×15)</option>
+                        <option value="easy">Facile (10×10 - 10 mots)</option>
+                        <option value="medium">Moyen (12×12 - 16 mots)</option>
+                        <option value="hard" selected>Difficile (15×15 - 24 mots)</option>
+                        <option value="expert">Expert (18×18 - 35+ mots)</option>
                     </select>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button class="btn btn-warning btn-sm" id="ws-hint-btn">💡 Indice</button>
+                    <button class="btn btn-warning btn-sm" id="ws-hint-btn" title="Révèle la première lettre (+15s)">💡 Indice (+15s)</button>
                     <button class="btn btn-sm" id="ws-new-btn">🔄 Nouveau</button>
                 </div>
             </div>
@@ -816,22 +828,90 @@
         });
 
         /* =========================================================
-           JEU 1 : MOTS MÊLÉS (Générateur procédural infini)
+           JEU 1 : MOTS MÊLÉS (Dictionnaire étendu 400+ mots)
            ========================================================= */
         const WORD_BANK = {
-            Animaux: ['CHAT', 'CHIEN', 'LION', 'TIGRE', 'OURS', 'LOUP', 'RENARD', 'LAPIN', 'AIGLE', 'ZEBRE', 'PANDA', 'SINGE', 'BALEINE', 'DAUPHIN', 'REQUIN', 'TORTUE', 'GIRAFE', 'ELEPHANT', 'CHEVAL', 'MOUTON', 'VACHE', 'COCHON', 'POULE', 'CANARD', 'HIBOU', 'FAUCON', 'SERPENT', 'KOALA', 'LOUTRE'],
-            Cuisine: ['PAIN', 'LAIT', 'BEURRE', 'SUCRE', 'FARINE', 'FROMAGE', 'PIZZA', 'PATES', 'SOUPE', 'SALADE', 'TOMATE', 'OIGNON', 'CAROTTE', 'POMME', 'POIRE', 'CITRON', 'ORANGE', 'FRAISE', 'POULET', 'SAUMON', 'POELE', 'CASSEROLE', 'COUTEAU', 'FOUR', 'EPICE', 'BASILIC', 'CREME', 'GATEAU', 'MIEL'],
-            Auto: ['VOITURE', 'MOTO', 'PNEU', 'FREIN', 'MOTEUR', 'VOLANT', 'PHARE', 'ROUE', 'JANTE', 'CAPOT', 'COFFRE', 'VITESSE', 'ESSENCE', 'DIESEL', 'ROUTE', 'VIRAGE', 'CASQUE', 'SELLE', 'GUIDON', 'CHAINE', 'GARAGE', 'PEDALE', 'SIEGE', 'MIROIR', 'CEINTURE', 'KLAXON', 'SILENCIEUX', 'TURBO'],
-            Nature: ['ARBRE', 'FLEUR', 'FORET', 'MONTAGNE', 'RIVIERE', 'OCEAN', 'PLAGE', 'SOLEIL', 'NUAGE', 'PLUIE', 'NEIGE', 'VENT', 'ORAGE', 'LAC', 'PRAIRIE', 'FEUILLE', 'BRANCHE', 'RACINE', 'ROCHER', 'SABLE', 'TERRE', 'ETOILE', 'LUNE', 'VOLCAN', 'DESERT', 'JUNGLE', 'CASCADE'],
-            Voyages: ['AVION', 'TRAIN', 'BATEAU', 'VALISE', 'CARTE', 'HOTEL', 'PLAGE', 'VILLE', 'MUSEE', 'MONUMENT', 'BILLET', 'DEPART', 'ARRIVEE', 'ISLE', 'PASSEPORT', 'GUIDE', 'PHOTO', 'SAC', 'CAMPING', 'TENTE', 'TRAIN', 'METRO', 'GARE', 'PORT', 'CROISIERE', 'SOUVENIR'],
-            Maison: ['TABLE', 'CHAISE', 'LIT', 'CANAPE', 'LAMPE', 'PORTE', 'FENETRE', 'TOIT', 'MUR', 'SOL', 'CUISINE', 'SALON', 'CHAMBRE', 'BUREAU', 'DOUCHE', 'MIROIR', 'TAPIS', 'RIDEAU', 'ARMOIRE', 'TIROIR', 'CLE', 'ESCALIER', 'JARDIN', 'BALCON', 'GRENIER', 'CAVE', 'HORLOGE'],
-            Sport: ['FOOTBALL', 'TENNIS', 'RUGBY', 'BASKET', 'JUDO', 'BOXE', 'NATATION', 'COURSE', 'VELO', 'SKI', 'SURF', 'GOLF', 'BALLON', 'RAQUETTE', 'FILET', 'STADE', 'ARBITRE', 'EQUIPE', 'MATCH', 'SCORE', 'MEDAILLE', 'COUPE', 'ATHLETE', 'POLE', 'SAUT', 'LANCER', 'YOGA']
+            Animaux: [
+                'CHAT', 'CHIEN', 'LION', 'TIGRE', 'OURS', 'LOUP', 'RENARD', 'LAPIN', 'AIGLE', 'ZEBRE',
+                'PANDA', 'SINGE', 'BALEINE', 'DAUPHIN', 'REQUIN', 'TORTUE', 'GIRAFE', 'ELEPHANT', 'CHEVAL', 'MOUTON',
+                'VACHE', 'COCHON', 'POULE', 'CANARD', 'HIBOU', 'FAUCON', 'SERPENT', 'KOALA', 'LOUTRE', 'PANTHERE',
+                'GUEPARD', 'LEOPARD', 'CHIMPANZE', 'GORILLE', 'RHINOCEROS', 'HIPPOPOTAME', 'CROCODILE', 'ALLIGATOR',
+                'CAMELEON', 'IGUANE', 'SALAMANDRE', 'GRENOUILLE', 'PINGOUIN', 'MANCHOT', 'FLAMANT', 'PERROQUET',
+                'TOUCAN', 'COLIBRI', 'ALBATROS', 'CORBEAU', 'ECUREUIL', 'HERISSON', 'BLAIREAU', 'CASTOR', 'CHAMOIS'
+            ],
+            Cuisine: [
+                'PAIN', 'LAIT', 'BEURRE', 'SUCRE', 'FARINE', 'FROMAGE', 'PIZZA', 'PATES', 'SOUPE', 'SALADE',
+                'TOMATE', 'OIGNON', 'CAROTTE', 'POMME', 'POIRE', 'CITRON', 'ORANGE', 'FRAISE', 'POULET', 'SAUMON',
+                'POELE', 'CASSEROLE', 'COUTEAU', 'FOUR', 'EPICE', 'BASILIC', 'CREME', 'GATEAU', 'MIEL', 'SAFRAN',
+                'CANNELLE', 'CORIANDRE', 'GINGEMBRE', 'CARDAMOME', 'VINAIGRE', 'MOUTARDE', 'ECHALOTE', 'AUBERGINE',
+                'COURGETTE', 'ARTICHAUT', 'ASPERGE', 'CHAMPIGNON', 'BROCOLI', 'RATATOUILLE', 'BOUILLABAISSE',
+                'BECHAMEL', 'CARAMEL', 'CHOCOLAT', 'TARTELETTE', 'CROISSANT', 'BRIOCHE', 'MOUSSE', 'SORBET', 'RAVIOLI'
+            ],
+            Auto: [
+                'VOITURE', 'MOTO', 'PNEU', 'FREIN', 'MOTEUR', 'VOLANT', 'PHARE', 'ROUE', 'JANTE', 'CAPOT',
+                'COFFRE', 'VITESSE', 'ESSENCE', 'DIESEL', 'ROUTE', 'VIRAGE', 'CASQUE', 'SELLE', 'GUIDON', 'CHAINE',
+                'GARAGE', 'PEDALE', 'SIEGE', 'MIROIR', 'CEINTURE', 'KLAXON', 'SILENCIEUX', 'TURBO', 'EMBRAYAGE',
+                'RADIATEUR', 'BATTERIE', 'ALTERNATEUR', 'CARBURATEUR', 'INJECTEUR', 'SUSPENSION', 'AMORTISSEUR',
+                'PAREBRISE', 'CLIGNOTANT', 'POTENTIOMETRE', 'DIFFUSION', 'TRANSMISSION', 'CARDAN', 'CYLINDRE',
+                'PISTON', 'SOUPAPE', 'VILLEBREQUIN', 'COURROIE', 'FILTRE', 'ECHANTILLON', 'CHASSIS', 'CARROSSERIE'
+            ],
+            Nature: [
+                'ARBRE', 'FLEUR', 'FORET', 'MONTAGNE', 'RIVIERE', 'OCEAN', 'PLAGE', 'SOLEIL', 'NUAGE', 'PLUIE',
+                'NEIGE', 'VENT', 'ORAGE', 'LAC', 'PRAIRIE', 'FEUILLE', 'BRANCHE', 'RACINE', 'ROCHER', 'SABLE',
+                'TERRE', 'ETOILE', 'LUNE', 'VOLCAN', 'DESERT', 'JUNGLE', 'CASCADE', 'GLACIER', 'FJORD', 'CANYON',
+                'ARCHIPEL', 'PENINSULE', 'CONTINENT', 'EQUATEUR', 'TROPIQUE', 'SAVANE', 'STEPPE', 'TOUNDRA',
+                'MANGROVE', 'RECIF', 'LAGON', 'ESTUAIRE', 'DELTA', 'COLLINE', 'VALLEE', 'FALAISE', 'GROTTE',
+                'STALACTITE', 'MINERAL', 'CRISTAL', 'FOSSILE', 'SEISME', 'TSUNAMI', 'OURAGAN', 'CYCLONE'
+            ],
+            Espace: [
+                'PLANETE', 'GALAXIE', 'NEBULEUSE', 'COMETE', 'ASTEROIDE', 'METEORITE', 'SATELLITE', 'ORBITAL',
+                'FUSEE', 'COSMONAUTE', 'TELESCOPE', 'OBSERVATOIRE', 'ECLIPSE', 'SOLSTICE', 'EQUINOXE', 'GRAVITE',
+                'APESANTEUR', 'CONSTELLATION', 'ZODIAQUE', 'MERCURE', 'VENUS', 'JUPITER', 'SATURNE', 'URANUS',
+                'NEPTUNE', 'PLUTON', 'LUMIERES', 'QUASAR', 'PULSAR', 'SUPERNOVA', 'ATOMIQUE', 'MOLECULE',
+                'ELECTRON', 'PROTON', 'NEUTRON', 'PHOTON', 'QUANTIQUE', 'MAGNETIQUE', 'SPECTRALE', 'CHROMOSOME'
+            ],
+            Histoire: [
+                'EMPIRE', 'ROYAUME', 'REPUBLIQUE', 'REVOLUTION', 'RENAISSANCE', 'ANTIQUITE', 'MEDIEVAL',
+                'PHARAON', 'PYRAMIDE', 'CHEVALIER', 'CHATEAU', 'FORTERESSE', 'CATHEDRALE', 'MANUSCRIT',
+                'PARCHEMIN', 'CHRONIQUE', 'DYNASTIE', 'MONARCHIE', 'DEMOCRATIE', 'PARLEMENT', 'CONSTITUTION',
+                'TRAITE', 'ARMISTICE', 'VICTOIRE', 'CONQUETE', 'CIVILISATION', 'ARCHEOLOGIE', 'VESTIGE',
+                'SCULPTURE', 'FRESQUE', 'MOSAIQUE', 'PHILOSOPHIE', 'LITTERATURE', 'SYMPHONIE', 'ORCHESTRE'
+            ],
+            Voyages: [
+                'AVION', 'TRAIN', 'BATEAU', 'VALISE', 'CARTE', 'HOTEL', 'VILLE', 'MUSEE', 'MONUMENT', 'BILLET',
+                'DEPART', 'ARRIVEE', 'PASSEPORT', 'GUIDE', 'PHOTO', 'CAMPING', 'TENTE', 'METRO', 'GARE', 'PORT',
+                'CROISIERE', 'SOUVENIR', 'AEROPORT', 'DOUANE', 'FRONTIERE', 'Boussole'.toUpperCase(), 'ITINERAIRE',
+                'EXCURSION', 'AVENTURE', 'EXPEDITION', 'CARAVANE', 'REFUGE', 'AUBERGE', 'PENSION', 'RESERVATION',
+                'DESTINATION', 'PANORAMA', 'HORIZON', 'PAYSAGE', 'ESCAPADE', 'SEJOUR', 'DECALAGE', 'BAGAGE'
+            ],
+            Maison: [
+                'TABLE', 'CHAISE', 'LIT', 'CANAPE', 'LAMPE', 'PORTE', 'FENETRE', 'TOIT', 'MUR', 'SOL',
+                'CUISINE', 'SALON', 'CHAMBRE', 'BUREAU', 'DOUCHE', 'MIROIR', 'TAPIS', 'RIDEAU', 'ARMOIRE', 'TIROIR',
+                'ESCALIER', 'JARDIN', 'BALCON', 'GRENIER', 'CAVE', 'HORLOGE', 'FAUTEUIL', 'BIBLIOTHEQUE',
+                'COMMODE', 'BUFFET', 'LUSTRE', 'PLAFOND', 'PARQUET', 'CARRELAGE', 'TERRASSE', 'VERANDA',
+                'PERGOLA', 'CLOTURE', 'PORTAIL', 'CHAUFFAGE', 'RADIATEUR', 'ISOLATION', 'CHARPENTE', 'CHEMINEE'
+            ],
+            Sport: [
+                'FOOTBALL', 'TENNIS', 'RUGBY', 'BASKET', 'JUDO', 'BOXE', 'NATATION', 'COURSE', 'VELO', 'SKI',
+                'SURF', 'GOLF', 'BALLON', 'RAQUETTE', 'FILET', 'STADE', 'ARBITRE', 'EQUIPE', 'MATCH', 'SCORE',
+                'MEDAILLE', 'COUPE', 'ATHLETE', 'SAUT', 'LANCER', 'YOGA', 'ESCRIME', 'AVIRON', 'CYCLISME',
+                'MARATHON', 'TRIATHLON', 'DECATHLON', 'GYMNASTIQUE', 'ESCALADE', 'HANDBALL', 'VOLLEYBALL',
+                'BADMINTON', 'HOCKEY', 'PATINAGE', 'BOBSLEIGH', 'OLYMPIQUE', 'CHAMPIONNAT', 'TOURNOI', 'PODIUM'
+            ],
+            Soutenu: [
+                'EPHEMERE', 'LABYRINTHE', 'PARADOXE', 'MELANCOLIE', 'SERENITE', 'ALTRUISME', 'ELOQUENCE',
+                'PERSPICACE', 'PRAGMATIQUE', 'QUINTESSENCE', 'AMBIGUITE', 'NOSTALGIE', 'HARMONIE', 'EUPHORIE',
+                'SYMBIOSE', 'METAMORPHOSE', 'CHRONOLOGIE', 'HYPOTHESE', 'ANTHOLOGIE', 'AESTHETIQUE', 'AUTHENTICITE',
+                'BENEVOLENCE', 'CLAIRVOYANCE', 'DETERMINATION', 'EQUILIBRE', 'MAGNIFICENCE', 'PERSEVERANCE',
+                'PHILANTHROPE', 'QUIETUDE', 'RESILIENCE', 'SAGACITE', 'SOLITUDE', 'SUBTILITE', 'TEMPERAMENT',
+                'UBIQUITE', 'VEHEMENCE', 'ZENITH', 'ACRIBIE', 'DIAPHANE', 'INEFFABLE', 'OPULENCE', 'VERACITE'
+            ]
         };
 
-        const WS_COLORS = ['#ef4444', '#f97316', '#eab308', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f43f5e'];
+        const WS_COLORS = ['#ef4444', '#f97316', '#eab308', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f43f5e', '#84cc16', '#6366f1'];
 
         let wsState = {
-            size: 12,
+            size: 15,
             grid: [],
             words: [], // { word, cells: [{r,c}], found: false, color }
             selecting: false,
@@ -844,11 +924,11 @@
 
         function getDirections(diff) {
             const dirs = [[0, 1], [1, 0]]; // Horizontal, Vertical
-            if (diff === 'medium' || diff === 'hard') {
+            if (diff === 'medium' || diff === 'hard' || diff === 'expert') {
                 dirs.push([1, 1], [1, -1]); // Diagonales
             }
-            if (diff === 'hard') {
-                dirs.push([0, -1], [-1, 0], [-1, -1], [-1, 1]); // Mots inversés
+            if (diff === 'hard' || diff === 'expert') {
+                dirs.push([0, -1], [-1, 0], [-1, -1], [-1, 1]); // Toutes les 8 directions (inversées)
             }
             return dirs;
         }
@@ -857,8 +937,8 @@
             clearInterval(wsState.interval);
             const themeChoice = document.getElementById('ws-theme').value;
             const diff = document.getElementById('ws-diff').value;
-            const size = diff === 'easy' ? 8 : (diff === 'medium' ? 12 : 15);
-            const targetCount = diff === 'easy' ? 6 : (diff === 'medium' ? 10 : 14);
+            const size = diff === 'easy' ? 10 : (diff === 'medium' ? 12 : (diff === 'hard' ? 15 : 18));
+            const targetCount = diff === 'easy' ? 10 : (diff === 'medium' ? 16 : (diff === 'hard' ? 24 : 36));
 
             wsState.size = size;
             wsState.grid = Array.from({ length: size }, () => Array(size).fill(''));
@@ -868,7 +948,7 @@
             wsState.selecting = false;
 
             document.getElementById('ws-timer').textContent = '00:00';
-            document.getElementById('ws-theme-label').textContent = themeChoice === 'Aleatoire' ? 'Aléatoire' : themeChoice;
+            document.getElementById('ws-theme-label').textContent = themeChoice === 'Aleatoire' ? 'Tous thèmes' : themeChoice;
 
             // Sélection des mots
             let pool = [];
@@ -876,16 +956,27 @@
                 Object.values(WORD_BANK).forEach(arr => pool.push(...arr));
             } else {
                 pool = [...WORD_BANK[themeChoice]];
+                // En Expert/Difficile, si le thème n'a pas assez de mots longs, compléter avec d'autres thèmes
+                if (pool.length < targetCount * 1.5) {
+                    const extra = [];
+                    Object.entries(WORD_BANK).forEach(([k, arr]) => {
+                        if (k !== themeChoice) extra.push(...arr);
+                    });
+                    pool.push(...extra.sort(() => Math.random() - 0.5).slice(0, 30));
+                }
             }
-            pool = [...new Set(pool.filter(w => w.length <= size))];
+
+            pool = [...new Set(pool.filter(w => w.length <= size && w.length >= (diff === 'expert' ? 5 : 4)))];
+            // Trier légèrement pour placer les mots les plus longs en premier (meilleur entrecroisement)
             pool.sort(() => Math.random() - 0.5);
+            const candidates = pool.slice(0, Math.min(pool.length, targetCount * 3)).sort((a, b) => b.length - a.length);
 
             const dirs = getDirections(diff);
 
-            for (const word of pool) {
+            for (const word of candidates) {
                 if (wsState.words.length >= targetCount) break;
                 let placed = false;
-                for (let attempt = 0; attempt < 80 && !placed; attempt++) {
+                for (let attempt = 0; attempt < 150 && !placed; attempt++) {
                     const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
                     const r = Math.floor(Math.random() * size);
                     const c = Math.floor(Math.random() * size);
@@ -894,6 +985,7 @@
                     if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
 
                     let ok = true;
+                    let overlaps = 0;
                     const cells = [];
                     for (let i = 0; i < word.length; i++) {
                         const nr = r + dr * i;
@@ -902,9 +994,11 @@
                         if (existing !== '' && existing !== word[i]) {
                             ok = false; break;
                         }
+                        if (existing === word[i]) overlaps++;
                         cells.push({ r: nr, c: nc });
                     }
-                    if (ok) {
+                    // Favoriser les entrecroisements pour une grille dense
+                    if (ok && (attempt > 60 || overlaps > 0 || wsState.words.length < 4)) {
                         cells.forEach((cell, i) => wsState.grid[cell.r][cell.c] = word[i]);
                         wsState.words.push({
                             word, cells, found: false,
@@ -915,7 +1009,7 @@
                 }
             }
 
-            // Remplissage des cases vides avec des lettres aléatoires (fréquence française légère)
+            // Remplissage des cases vides avec des lettres aléatoires (fréquence française)
             const letters = 'AAAAABCCDEEEEEEFGHIIIJKLMNNOOOPQRSTUUUVXYZ';
             for (let r = 0; r < size; r++) {
                 for (let c = 0; c < size; c++) {
@@ -925,6 +1019,7 @@
                 }
             }
 
+            wsState.words.sort((a, b) => a.word.localeCompare(b.word));
             renderWordSearch();
             wsState.interval = setInterval(() => {
                 if (currentTab === 'wordsearch') {
@@ -936,6 +1031,7 @@
 
         function renderWordSearch() {
             const gridEl = document.getElementById('ws-grid');
+            gridEl.className = `ws-grid size-${wsState.size}`;
             gridEl.style.gridTemplateColumns = `repeat(${wsState.size}, 1fr)`;
             gridEl.style.gridTemplateRows = `repeat(${wsState.size}, 1fr)`;
             gridEl.innerHTML = '';
@@ -1085,7 +1181,9 @@
                 el.classList.remove('hint-pulse');
                 void el.offsetWidth;
                 el.classList.add('hint-pulse');
-                showToast(`Indice : première lettre de ${target.word}`);
+                wsState.timer += 15;
+                document.getElementById('ws-timer').textContent = formatTime(wsState.timer);
+                showToast(`Indice (+15s) : ${target.word}`);
             }
         });
 
